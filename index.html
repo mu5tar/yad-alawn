@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>يد العون</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink2: #444;
+    --ink3: #888;
+    --surface: #fafaf8;
+    --card: #ffffff;
+    --border: #e8e6e0;
+    --teal: #0f7b6c;
+    --teal-light: #e0f2ef;
+    --teal-mid: #1a9e8a;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --blue: #1d6fa4;
+    --blue-light: #e8f4fd;
+    --purple: #6d28d9;
+    --purple-light: #ede9fe;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.04);
+    --r: 12px;
+    --r-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── NAV ── */
+  .nav {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo { font-size: 17px; font-weight: 600; color: var(--teal); letter-spacing: -0.3px; }
+  .nav-logo span { color: var(--ink); font-weight: 300; font-size: 13px; margin-right: 6px; }
+  .nav-user {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-user-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px 4px 6px;
+    font-size: 12px; color: var(--ink2);
+  }
+  .nav-user-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: white; font-weight: 600;
+  }
+  .avatar-admin { background: var(--teal); }
+  .avatar-member { background: var(--purple); }
+
+  /* ── LOGIN SCREEN ── */
+  #screen-login {
+    background: var(--surface);
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .login-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 36px 32px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: var(--shadow-lg);
+  }
+  .login-logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .login-logo-icon {
+    width: 56px; height: 56px;
+    background: var(--teal-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin: 0 auto 12px;
+  }
+  .login-title { font-size: 20px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .login-sub { font-size: 13px; color: var(--ink3); }
+  /* login tabs removed */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 13px; font-weight: 500; color: var(--ink2); margin-bottom: 6px; }
+  .form-input {
+    width: 100%; padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    font-family: inherit; font-size: 14px;
+    color: var(--ink); background: var(--surface);
+    outline: none; transition: border-color .15s;
+  }
+  .form-input:focus { border-color: var(--teal); background: var(--card); }
+  .input-password { position: relative; }
+  .input-password .form-input { padding-left: 40px; }
+  .toggle-pass {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    cursor: pointer; font-size: 16px; color: var(--ink3); user-select: none;
+  }
+  .login-error {
+    background: var(--red-light); color: var(--red);
+    border: 1px solid #f5c6c2;
+    border-radius: var(--r-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .login-error.show { display: block; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 22px;
+    border-radius: var(--r-sm);
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    cursor: pointer; border: none; transition: all .15s;
+  }
+  .btn-primary { background: var(--teal); color: white; }
+  .btn-primary:hover { background: var(--teal-mid); }
+  .btn-secondary { background: var(--surface); color: var(--ink2); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-danger { background: var(--red-light); color: var(--red); }
+  .btn-danger:hover { background: #fbd5d1; }
+  .btn-success { background: var(--teal-light); color: var(--teal); }
+  .btn-success:hover { background: #c5e8e3; }
+  .btn-purple { background: var(--purple-light); color: var(--purple); }
+  .btn-purple:hover { background: #ddd6fe; }
+  .btn-full { width: 100%; }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .login-divider {
+    text-align: center; font-size: 12px; color: var(--ink3);
+    margin: 20px 0; position: relative;
+  }
+  .login-divider::before {
+    content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px;
+    background: var(--border);
+  }
+  .login-divider span { background: var(--card); padding: 0 10px; position: relative; }
+  .back-to-landing {
+    text-align: center; margin-top: 16px;
+    font-size: 13px; color: var(--ink3);
+  }
+  .back-to-landing a { color: var(--teal); cursor: pointer; text-decoration: none; }
+
+  /* ── LANDING ── */
+  #screen-landing {
+    background: var(--card);
+    align-items: center; justify-content: center;
+    text-align: center; padding: 40px 20px;
+  }
+  .landing-icon {
+    width: 72px; height: 72px; background: var(--teal-light);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px; font-size: 32px;
+  }
+  .landing-title { font-size: 28px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+  .landing-sub { font-size: 15px; color: var(--ink3); max-width: 360px; margin: 0 auto 36px; }
+  .role-cards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; max-width: 680px; }
+  .role-card {
+    flex: 1; min-width: 160px; max-width: 200px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 22px 16px;
+    cursor: pointer; transition: all .2s; text-align: center;
+  }
+  .role-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--teal); }
+  .role-card-icon { font-size: 28px; margin-bottom: 10px; }
+  .role-card-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .role-card-desc { font-size: 12px; color: var(--ink3); }
+
+  /* ── REPORTER ── */
+  #screen-reporter { background: var(--surface); }
+  .form-container { padding: 24px; max-width: 560px; margin: 0 auto; }
+  .steps { display: flex; align-items: center; gap: 0; margin-bottom: 28px; }
+  .step { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
+  .step::before {
+    content: ''; position: absolute;
+    top: 15px; right: 50%; left: -50%; height: 2px;
+    background: var(--border);
+  }
+  .step:first-child::before { display: none; }
+  .step.done::before, .step.active::before { background: var(--teal); }
+  .step-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--border); color: var(--ink3);
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 1; transition: all .2s;
+  }
+  .step.done .step-dot { background: var(--teal); color: white; }
+  .step.active .step-dot { background: var(--teal); color: white; box-shadow: 0 0 0 4px var(--teal-light); }
+  .step-label { font-size: 11px; color: var(--ink3); margin-top: 6px; }
+  .step.active .step-label { color: var(--teal); font-weight: 500; }
+  .form-step { display: none; }
+  .form-step.active { display: block; }
+  .form-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 24px; box-shadow: var(--shadow);
+  }
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--ink2); margin-bottom: 6px; }
+  .required { color: var(--red); }
+  input[type="text"], input[type="tel"], input[type="password"], textarea, select {
+    width: 100%; padding: 10px 14px;
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    font-family: inherit; font-size: 14px;
+    color: var(--ink); background: var(--surface);
+    outline: none; transition: border-color .15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--teal); background: var(--card); }
+  textarea { resize: vertical; min-height: 100px; }
+  .upload-area {
+    border: 1.5px dashed var(--border); border-radius: var(--r-sm);
+    padding: 28px 20px; text-align: center;
+    cursor: pointer; transition: all .2s; background: var(--surface);
+  }
+  .upload-area:hover { border-color: var(--teal); background: var(--teal-light); }
+  .upload-icon { font-size: 28px; margin-bottom: 8px; }
+  .upload-text { font-size: 13px; color: var(--ink3); }
+  .upload-sub { font-size: 11px; color: var(--ink3); margin-top: 4px; }
+  .upload-preview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .upload-thumb { width: 72px; height: 72px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); }
+  .form-actions { display: flex; gap: 10px; margin-top: 22px; justify-content: space-between; }
+  .success-box {
+    text-align: center; padding: 40px 24px;
+    background: var(--card); border-radius: var(--r); border: 1px solid var(--border);
+  }
+  .success-icon {
+    width: 64px; height: 64px; background: var(--teal-light);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin: 0 auto 16px;
+  }
+  .success-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+  .success-msg { font-size: 14px; color: var(--ink3); margin-bottom: 20px; }
+  .ref-badge {
+    display: inline-block; background: var(--teal-light);
+    color: var(--teal); font-weight: 600; font-size: 16px;
+    letter-spacing: 1px; padding: 8px 20px; border-radius: 6px;
+    margin-bottom: 20px; font-family: monospace;
+  }
+
+  /* ── ADMIN ── */
+  #screen-admin { background: var(--surface); }
+  .admin-layout { display: flex; flex: 1; min-height: 0; }
+  .admin-sidebar {
+    width: 220px; background: var(--card);
+    border-left: 1px solid var(--border);
+    padding: 20px 12px; flex-shrink: 0;
+  }
+  .sidebar-section { margin-bottom: 24px; }
+  .sidebar-label {
+    font-size: 10px; font-weight: 600; color: var(--ink3);
+    text-transform: uppercase; letter-spacing: .08em;
+    padding: 0 8px; margin-bottom: 6px;
+  }
+  .sidebar-btn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 9px 10px; border-radius: 8px;
+    border: none; background: none; font-family: inherit; font-size: 13px;
+    color: var(--ink2); cursor: pointer; transition: all .15s; text-align: right;
+  }
+  .sidebar-btn:hover { background: var(--surface); }
+  .sidebar-btn.active { background: var(--teal-light); color: var(--teal); font-weight: 500; }
+  .sidebar-count {
+    margin-right: auto; background: var(--teal); color: white;
+    font-size: 10px; font-weight: 600;
+    min-width: 18px; height: 18px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center; padding: 0 5px;
+  }
+  .sidebar-count.amber { background: var(--amber); }
+  .sidebar-count.gray { background: var(--ink3); }
+  .sidebar-count.purple { background: var(--purple); }
+  .admin-main { flex: 1; padding: 24px; overflow-y: auto; }
+  .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .admin-title { font-size: 16px; font-weight: 600; }
+  .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 16px;
+  }
+  .stat-val { font-size: 24px; font-weight: 600; color: var(--ink); }
+  .stat-lbl { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+  .reports-list { display: flex; flex-direction: column; gap: 12px; }
+  .report-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 18px 20px;
+    box-shadow: var(--shadow); transition: box-shadow .15s;
+  }
+  .report-card:hover { box-shadow: var(--shadow-lg); }
+  .report-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .report-id { font-size: 11px; color: var(--ink3); font-family: monospace; }
+  .status-badge {
+    font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: 20px; white-space: nowrap;
+  }
+  .status-pending { background: var(--amber-light); color: var(--amber); }
+  .status-accepted { background: var(--teal-light); color: var(--teal); }
+  .status-rejected { background: var(--red-light); color: var(--red); }
+  .status-done { background: #e8f5e9; color: #2e7d32; }
+  .report-desc { font-size: 13px; color: var(--ink2); margin-bottom: 10px; line-height: 1.5; }
+  .report-meta { display: flex; gap: 16px; flex-wrap: wrap; }
+  .meta-item { font-size: 12px; color: var(--ink3); display: flex; align-items: center; gap: 4px; }
+  .report-thumbs { display: flex; gap: 6px; margin: 10px 0; }
+  .report-thumb {
+    width: 56px; height: 56px; border-radius: 6px;
+    object-fit: cover; border: 1px solid var(--border); cursor: pointer;
+  }
+  .report-actions {
+    display: flex; gap: 8px; margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--border); align-items: center;
+  }
+  .report-actions .note-input {
+    flex: 1; padding: 7px 12px; border: 1px solid var(--border);
+    border-radius: 6px; font-family: inherit; font-size: 12px; outline: none;
+  }
+  .report-actions .note-input:focus { border-color: var(--teal); }
+
+  /* ── MEMBERS MANAGEMENT ── */
+  .members-mgmt-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  .members-mgmt-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 20px; box-shadow: var(--shadow);
+  }
+  .members-mgmt-title {
+    font-size: 14px; font-weight: 600; margin-bottom: 16px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .member-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--surface);
+  }
+  .member-row:last-child { border-bottom: none; }
+  .member-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--purple-light); color: var(--purple);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; flex-shrink: 0;
+  }
+  .member-info { flex: 1; }
+  .member-name { font-size: 13px; font-weight: 500; }
+  .member-username { font-size: 11px; color: var(--ink3); }
+  .member-status-badge {
+    font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 500;
+  }
+  .badge-active { background: var(--teal-light); color: var(--teal); }
+  .badge-inactive { background: var(--red-light); color: var(--red); }
+  .add-member-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .add-member-form .form-group { margin-bottom: 12px; }
+  .add-member-form label { font-size: 12px; }
+  .add-member-form input { font-size: 13px; padding: 8px 12px; }
+  .inline-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* ── MEMBERS SCREEN ── */
+  #screen-members { background: var(--surface); }
+  .members-main { padding: 24px; max-width: 900px; margin: 0 auto; }
+  .cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 16px; }
+  .case-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 20px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column;
+  }
+  .case-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .case-num { font-size: 11px; color: var(--ink3); font-family: monospace; }
+  .case-score { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--amber); }
+  .case-desc { font-size: 13px; color: var(--ink2); margin-bottom: 14px; line-height: 1.6; flex: 1; }
+  .case-images { display: flex; gap: 6px; margin-bottom: 14px; }
+  .case-img {
+    width: 60px; height: 60px; border-radius: 6px;
+    object-fit: cover; border: 1px solid var(--border);
+  }
+  .case-img-placeholder {
+    width: 60px; height: 60px; border-radius: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: var(--ink3);
+  }
+  .vote-section { border-top: 1px solid var(--border); padding-top: 14px; }
+  .vote-label { font-size: 12px; color: var(--ink3); margin-bottom: 8px; }
+  .stars { display: flex; gap: 4px; direction: ltr; }
+  .star {
+    font-size: 22px; cursor: pointer;
+    color: var(--border); transition: color .1s, transform .1s; user-select: none;
+  }
+  .star:hover, .star.lit { color: var(--amber); }
+  .star:hover { transform: scale(1.15); }
+  .vote-avg { font-size: 12px; color: var(--ink3); margin-top: 8px; }
+  .vote-avg span { font-weight: 600; color: var(--amber); }
+  .voted-msg { font-size: 12px; color: var(--teal); font-weight: 500; margin-top: 6px; }
+  .priority-1 { border-right: 3px solid #e53e3e; }
+  .priority-2 { border-right: 3px solid var(--amber); }
+  .priority-3 { border-right: 3px solid var(--teal); }
+
+  /* ── MODAL / LIGHTBOX ── */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.6); z-index: 200;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border-radius: var(--r);
+    max-width: 480px; width: 100%; padding: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  }
+  .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+  .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+
+  /* ── EMPTY STATE ── */
+  .empty { text-align: center; padding: 60px 20px; color: var(--ink3); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-title { font-size: 15px; font-weight: 500; color: var(--ink2); margin-bottom: 4px; }
+  .empty-sub { font-size: 13px; }
+
+  /* ── TOAST ── */
+  .toast-container {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    z-index: 300; display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: var(--ink); color: white;
+    padding: 10px 18px; border-radius: 8px; font-size: 13px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    animation: slideUp .2s ease; white-space: nowrap;
+  }
+  .toast.success { background: var(--teal); }
+  .toast.error { background: var(--red); }
+  @keyframes slideUp { from { opacity:0; transform: translateY(10px); } }
+
+  /* Responsive */
+  @media(max-width:640px) {
+    .admin-layout { flex-direction: column; }
+    .admin-sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); padding: 12px; }
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .role-cards { flex-direction: column; align-items: center; }
+    .members-mgmt-grid { grid-template-columns: 1fr; }
+  }
+
+  .sort-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; color: var(--ink3);
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 4px;
+  }
+  .page-header {
+    background: var(--card); border-bottom: 1px solid var(--border); padding: 20px 24px;
+  }
+  .page-title { font-size: 18px; font-weight: 600; margin-bottom: 2px; }
+  .page-sub { font-size: 13px; color: var(--ink3); }
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     LANDING
+═══════════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+  <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;">
+    <div style="width:32px;height:32px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;">🤝</div>
+    <span style="font-size:17px;font-weight:600;color:var(--teal);">يد العون</span>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;">
+    <div style="text-align:center;max-width:500px;">
+      <div class="landing-icon">🤝</div>
+      <div class="landing-title">منصة يد العون</div>
+      <div class="landing-sub">شبكة تكافل اجتماعي رقمية تربط بلاغات الجيران بجهات الإغاثة مع الحفاظ على كرامة المحتاج</div>
+      <div class="role-cards">
+        <div class="role-card" onclick="goTo('reporter')">
+          <div class="role-card-icon">🧍</div>
+          <div class="role-card-title">مُبلّغ</div>
+          <div class="role-card-desc">أرغب في الإبلاغ عن حالة محتاجة</div>
+        </div>
+        <div class="role-card" onclick="goToLogin('admin')">
+          <div class="role-card-icon">🛠️</div>
+          <div class="role-card-title">مشرف</div>
+          <div class="role-card-desc">لوحة تحكم إدارة البلاغات</div>
+        </div>
+        <div class="role-card" onclick="goToLogin('member')">
+          <div class="role-card-icon">👥</div>
+          <div class="role-card-title">عضو جمعية</div>
+          <div class="role-card-desc">تقييم الحالات وترتيب الأولويات</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     LOGIN
+═══════════════════════════════════════ -->
+<div id="screen-login" class="screen">
+  <div class="login-box" style="margin:auto;">
+    <div class="login-logo">
+      <div class="login-logo-icon">🔐</div>
+      <div class="login-title">تسجيل الدخول</div>
+      <div class="login-sub" id="login-subtitle">للمشرفين وأعضاء الجمعية فقط</div>
+    </div>
+
+    <!-- Login form only -->
+    <div id="login-form-section">
+      <div class="login-error" id="login-error"></div>
+      <div class="form-group">
+        <label class="form-label">البريد الإلكتروني</label>
+        <input type="email" class="form-input" id="l-email" placeholder="example@email.com" dir="ltr">
+      </div>
+      <div class="form-group">
+        <label class="form-label">كلمة المرور</label>
+        <div class="input-password">
+          <input type="password" class="form-input" id="l-password" placeholder="••••••••" dir="ltr" onkeydown="if(event.key==='Enter')doLogin()">
+          <span class="toggle-pass" onclick="togglePass('l-password',this)">👁</span>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="login-btn" onclick="doLogin()">دخول</button>
+      <div id="login-loading" style="display:none;text-align:center;margin-top:12px;font-size:13px;color:var(--ink3);">⏳ جاري التحقق...</div>
+    </div>
+
+    <div class="back-to-landing">
+      <a onclick="goTo('landing')">← العودة للرئيسية</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     REPORTER
+═══════════════════════════════════════ -->
+<div id="screen-reporter" class="screen">
+  <div class="nav">
+    <div class="nav-logo">يد العون <span>بلاغ جديد</span></div>
+    <button class="btn btn-secondary btn-sm" onclick="goTo('landing')">← الرئيسية</button>
+  </div>
+  <div class="form-container">
+    <div class="steps">
+      <div class="step active" id="step-ind-1"><div class="step-dot">١</div><div class="step-label">بياناتك</div></div>
+      <div class="step" id="step-ind-2"><div class="step-dot">٢</div><div class="step-label">الحالة</div></div>
+      <div class="step" id="step-ind-3"><div class="step-dot">٣</div><div class="step-label">تم الإرسال</div></div>
+    </div>
+    <div class="form-step active" id="form-step-1">
+      <div class="form-card">
+        <div style="margin-bottom:20px;">
+          <div style="font-size:15px;font-weight:600;margin-bottom:4px;">بيانات المُبلّغ</div>
+          <div style="font-size:12px;color:var(--ink3);">هذه المعلومات للتحقق فقط، لن تُشارك مع أحد</div>
+        </div>
+        <div class="form-group">
+          <label>الاسم الكامل <span class="required">*</span></label>
+          <input type="text" id="r-name" placeholder="أدخل اسمك الكامل">
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف <span class="required">*</span></label>
+          <input type="tel" id="r-phone" placeholder="01xxxxxxxxx" dir="ltr">
+        </div>
+        <div class="form-actions">
+          <div></div>
+          <button class="btn btn-primary" onclick="nextStep1()">التالي ←</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-step" id="form-step-2">
+      <div class="form-card">
+        <div style="margin-bottom:20px;">
+          <div style="font-size:15px;font-weight:600;margin-bottom:4px;">تفاصيل الحالة</div>
+          <div style="font-size:12px;color:var(--ink3);">صف الحالة بقدر الإمكان لتسهيل التحقق</div>
+        </div>
+        <div class="form-group">
+          <label>اسم صاحب الحالة <span class="required">*</span></label>
+          <input type="text" id="c-name" placeholder="اسم الشخص أو الأسرة المحتاجة">
+        </div>
+        <div class="form-group">
+          <label>العنوان أو المنطقة <span class="required">*</span></label>
+          <input type="text" id="c-address" placeholder="الحي / الشارع / المنطقة">
+        </div>
+        <div class="form-group">
+          <label>وصف الحالة <span class="required">*</span></label>
+          <textarea id="c-desc" placeholder="صف وضع الأسرة، نوع الاحتياج، المعاناة اليومية..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>صور (اختياري)</label>
+          <div class="upload-area" onclick="document.getElementById('file-input').click()">
+            <input type="file" id="file-input" accept="image/*" multiple style="display:none" onchange="handleFiles(this)">
+            <div class="upload-icon">📷</div>
+            <div class="upload-text">اضغط لرفع صور المنزل أو الحالة</div>
+            <div class="upload-sub">PNG, JPG · حتى 5 صور</div>
+          </div>
+          <div class="upload-preview" id="upload-preview"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="goFormStep(1)">→ السابق</button>
+          <button class="btn btn-primary" onclick="submitReport()">إرسال البلاغ ✓</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-step" id="form-step-3">
+      <div class="success-box">
+        <div class="success-icon">✅</div>
+        <div class="success-title">تم استلام البلاغ</div>
+        <div class="success-msg">شكراً لك، سيتم مراجعة الحالة من قِبل المشرف في أقرب وقت</div>
+        <div class="ref-badge" id="ref-num">YDA-0000</div>
+        <div style="font-size:12px;color:var(--ink3);margin-bottom:20px;">احتفظ برقم البلاغ للمتابعة</div>
+        <button class="btn btn-primary" onclick="resetReporter()">إرسال بلاغ آخر</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ADMIN
+═══════════════════════════════════════ -->
+<div id="screen-admin" class="screen">
+  <div class="nav">
+    <div class="nav-logo">يد العون <span>لوحة الأدمن</span></div>
+    <div class="nav-user">
+      <div class="nav-user-badge">
+        <div class="nav-user-avatar avatar-admin" id="admin-nav-avatar">أ</div>
+        <span id="admin-nav-name">مشرف</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">خروج</button>
+    </div>
+  </div>
+  <div class="admin-layout">
+    <div class="admin-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">البلاغات</div>
+        <button class="sidebar-btn active" id="sb-all" onclick="adminFilter('all')">📋 جميع البلاغات<span class="sidebar-count" id="count-all">0</span></button>
+        <button class="sidebar-btn" id="sb-pending" onclick="adminFilter('pending')">⏳ قيد المراجعة<span class="sidebar-count amber" id="count-pending">0</span></button>
+        <button class="sidebar-btn" id="sb-accepted" onclick="adminFilter('accepted')">✅ مقبولة<span class="sidebar-count" id="count-accepted">0</span></button>
+        <button class="sidebar-btn" id="sb-rejected" onclick="adminFilter('rejected')">❌ مرفوضة<span class="sidebar-count gray" id="count-rejected">0</span></button>
+        <button class="sidebar-btn" id="sb-done" onclick="adminFilter('done')">🟢 تمت المساعدة<span class="sidebar-count gray" id="count-done">0</span></button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">الإدارة</div>
+        <button class="sidebar-btn" id="sb-members-mgmt" onclick="adminFilter('members-mgmt')">👥 إدارة الأعضاء<span class="sidebar-count purple" id="count-members">—</span></button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">الأدوات</div>
+        <button class="sidebar-btn" onclick="addDemoData()">➕ بيانات تجريبية</button>
+        <button class="sidebar-btn" onclick="clearData()">🗑️ مسح الكل</button>
+      </div>
+    </div>
+    <div class="admin-main">
+      <div id="admin-reports-view">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-val" id="s-total">0</div><div class="stat-lbl">إجمالي البلاغات</div></div>
+          <div class="stat-card"><div class="stat-val" style="color:var(--amber)" id="s-pending">0</div><div class="stat-lbl">قيد المراجعة</div></div>
+          <div class="stat-card"><div class="stat-val" style="color:var(--teal)" id="s-accepted">0</div><div class="stat-lbl">مقبولة</div></div>
+          <div class="stat-card"><div class="stat-val" style="color:#2e7d32" id="s-done">0</div><div class="stat-lbl">تمت المساعدة</div></div>
+        </div>
+        <div class="admin-header">
+          <div class="admin-title" id="admin-section-title">جميع البلاغات</div>
+        </div>
+        <div class="reports-list" id="reports-list"></div>
+      </div>
+
+      <!-- Members Management View -->
+      <div id="admin-members-view" style="display:none;">
+        <div class="admin-header">
+          <div class="admin-title">إدارة أعضاء الجمعية</div>
+        </div>
+        <div class="members-mgmt-grid">
+          <!-- Members list -->
+          <div class="members-mgmt-card">
+            <div class="members-mgmt-title">
+              الأعضاء الحاليون
+              <span style="font-size:11px;color:var(--ink3);font-weight:400;" id="members-count-label">0 عضو</span>
+            </div>
+            <div id="members-list-admin"></div>
+          </div>
+          <!-- Add member -->
+          <div class="members-mgmt-card">
+            <div class="members-mgmt-title">إضافة عضو جديد</div>
+            <div style="background:var(--blue-light);color:var(--blue);border-radius:var(--r-sm);padding:10px 14px;font-size:12px;margin-bottom:16px;">
+              💡 أنشئ الحساب هنا ثم أرسل بيانات الدخول للعضو
+            </div>
+            <div class="form-group">
+              <label style="font-size:12px;">الاسم الكامل *</label>
+              <input type="text" id="new-member-name" placeholder="اسم العضو" style="font-size:13px;padding:8px 12px;">
+            </div>
+            <div class="inline-form">
+              <div class="form-group">
+                <label style="font-size:12px;">اسم المستخدم *</label>
+                <input type="text" id="new-member-username" placeholder="username" dir="ltr" style="font-size:13px;padding:8px 12px;">
+              </div>
+              <div class="form-group">
+                <label style="font-size:12px;">كلمة المرور *</label>
+                <input type="text" id="new-member-password" placeholder="password" dir="ltr" style="font-size:13px;padding:8px 12px;">
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="addMember()">➕ إضافة العضو</button>
+
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+              <div style="font-size:13px;font-weight:600;margin-bottom:12px;">رمز دعوة ذاتي التسجيل</div>
+              <div style="font-size:12px;color:var(--ink3);margin-bottom:10px;">أرسل هذا الرمز للعضو ليسجّل بنفسه</div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-family:monospace;font-size:14px;font-weight:600;color:var(--teal);" id="invite-code-display">---</div>
+                <button class="btn btn-secondary btn-sm" onclick="copyInviteCode()">نسخ</button>
+                <button class="btn btn-sm" style="background:var(--amber-light);color:var(--amber);" onclick="generateInviteCode()">تجديد</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MEMBERS
+═══════════════════════════════════════ -->
+<div id="screen-members" class="screen">
+  <div class="nav">
+    <div class="nav-logo">يد العون <span>تقييم الحالات</span></div>
+    <div class="nav-user">
+      <div class="nav-user-badge">
+        <div class="nav-user-avatar avatar-member" id="member-nav-avatar">ع</div>
+        <span id="member-nav-name">عضو</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">خروج</button>
+    </div>
+  </div>
+  <div class="members-main">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:16px;font-weight:600;">الحالات المقبولة للتقييم</div>
+        <div style="font-size:12px;color:var(--ink3);margin-top:2px;">الأسماء والعناوين محجوبة حفاظاً على الخصوصية</div>
+      </div>
+      <div class="sort-badge">↕ مرتبة حسب الأولوية</div>
+    </div>
+    <div class="cases-grid" id="cases-grid"></div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="overlay" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+
+<script type="module">
+// ══════════════════════════════════════
+// FIREBASE CONFIG — ضع إعداداتك هنا
+// ══════════════════════════════════════
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, getDoc, addDoc, updateDoc,
+         deleteDoc, setDoc, onSnapshot, query, orderBy, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// 🔴 استبدل هذه القيم بإعدادات مشروعك من Firebase Console
+const firebaseConfig = {
+  apiKey: "AIzaSyDoMet-EgCidaSiDhwPKz9nurOaP-m5mUY",
+  authDomain: "yad-alawn.firebaseapp.com",
+  projectId: "yad-alawn",
+  storageBucket: "yad-alawn.firebasestorage.app",
+  messagingSenderId: "403426308027",
+  appId: "1:403426308027:web:2561a8a4915800646f9e9e",
+  measurementId: "G-SQMV2HHKM9"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db_f = getFirestore(app);
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let db = [];
+let dbCounter = 0;
+let currentUser = null;
+let currentAdminFilter = 'all';
+let uploadedImages = [];
+let reporterName = '';
+let reporterPhone = '';
+let unsubReports = null;
+
+// ══════════════════════════════════════
+// FIRESTORE HELPERS
+// ══════════════════════════════════════
+async function loadUsers() {
+  const snap = await getDocs(collection(db_f, 'users'));
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+async function loadReports() {
+  const q = query(collection(db_f, 'reports'), orderBy('createdAt', 'desc'));
+  const snap = await getDocs(q);
+  db = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
+  dbCounter = db.length ? Math.max(...db.map(r => parseInt(r.id?.split('-')[1] || 0))) : 0;
+}
+
+function listenReports() {
+  if (unsubReports) unsubReports();
+  const q = query(collection(db_f, 'reports'), orderBy('createdAt', 'desc'));
+  unsubReports = onSnapshot(q, snap => {
+    db = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
+    if (currentUser?.role === 'admin') { updateStats(); renderAdmin(); }
+    if (currentUser?.role === 'member') renderMembers();
+  });
+}
+
+async function saveReport(report) {
+  if (report.firestoreId) {
+    const ref = doc(db_f, 'reports', report.firestoreId);
+    const { firestoreId, ...data } = report;
+    await updateDoc(ref, data);
+  } else {
+    const docRef = await addDoc(collection(db_f, 'reports'), { ...report, createdAt: serverTimestamp() });
+    return docRef.id;
+  }
+}
+
+async function saveUserData(uid, data) {
+  await setDoc(doc(db_f, 'users', uid), data, { merge: true });
+}
+
+// ══════════════════════════════════════
+// FIREBASE AUTH — تسجيل الدخول
+// ══════════════════════════════════════
+onAuthStateChanged(auth, async (fireUser) => {
+  if (fireUser) {
+    // جلب بيانات المستخدم من Firestore
+    const userDoc = await getDoc(doc(db_f, 'users', fireUser.uid));
+    if (userDoc.exists()) {
+      currentUser = { uid: fireUser.uid, email: fireUser.email, ...userDoc.data() };
+      if (!currentUser.active) {
+        showLoginError('هذا الحساب موقوف. تواصل مع المشرف.');
+        await signOut(auth);
+        return;
+      }
+      await loadReports();
+      listenReports();
+      if (currentUser.role === 'admin') {
+        document.getElementById('admin-nav-avatar').textContent = (currentUser.name||'م').charAt(0);
+        document.getElementById('admin-nav-name').textContent = currentUser.name || 'مشرف';
+        goTo('admin');
+      } else if (currentUser.role === 'member') {
+        document.getElementById('member-nav-avatar').textContent = (currentUser.name||'ع').charAt(0);
+        document.getElementById('member-nav-name').textContent = currentUser.name || 'عضو';
+        goTo('members');
+      }
+      toast('مرحباً ' + (currentUser.name || currentUser.email) + ' 👋', 'success');
+    } else {
+      showLoginError('لم يتم العثور على بيانات المستخدم. تواصل مع المشرف.');
+      await signOut(auth);
+    }
+  } else {
+    currentUser = null;
+    if (unsubReports) { unsubReports(); unsubReports = null; }
+  }
+});
+
+async function doLogin() {
+  const email    = document.getElementById('l-email').value.trim();
+  const password = document.getElementById('l-password').value;
+  const targetRole = document.getElementById('screen-login').dataset.targetRole;
+  if (!email || !password) { showLoginError('يرجى إدخال البريد الإلكتروني وكلمة المرور'); return; }
+
+  setLoginLoading(true);
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    // التحقق من الدور بعد الدخول
+    const userDoc = await getDoc(doc(db_f, 'users', cred.user.uid));
+    if (userDoc.exists() && userDoc.data().role !== targetRole) {
+      showLoginError('هذا الحساب غير مصرح له بالدخول من هذا القسم.');
+      await signOut(auth);
+    }
+    // onAuthStateChanged ستتولى الباقي
+  } catch (e) {
+    const msgs = {
+      'auth/invalid-credential': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+      'auth/user-disabled': 'هذا الحساب موقوف',
+      'auth/too-many-requests': 'محاولات كثيرة، انتظر قليلاً',
+      'auth/network-request-failed': 'تحقق من الاتصال بالإنترنت'
+    };
+    showLoginError(msgs[e.code] || 'خطأ: ' + e.message);
+  } finally {
+    setLoginLoading(false);
+  }
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function setLoginLoading(on) {
+  document.getElementById('login-btn').disabled = on;
+  document.getElementById('login-loading').style.display = on ? 'block' : 'none';
+  document.getElementById('login-error').classList.remove('show');
+}
+
+async function logout() {
+  if (unsubReports) { unsubReports(); unsubReports = null; }
+  await signOut(auth);
+  currentUser = null;
+  db = [];
+  goTo('landing');
+  toast('تم تسجيل الخروج');
+}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  if (screen === 'admin') renderAdmin();
+  if (screen === 'members') renderMembers();
+  window.scrollTo(0, 0);
+}
+
+function goToLogin(role) {
+  if (currentUser && currentUser.role === role) {
+    goTo(role === 'admin' ? 'admin' : 'members');
+    return;
+  }
+  const subtitles = { admin: 'دخول المشرفين', member: 'دخول أعضاء الجمعية' };
+  document.getElementById('login-subtitle').textContent = subtitles[role];
+  document.getElementById('screen-login').dataset.targetRole = role;
+  document.getElementById('login-error').classList.remove('show');
+  document.getElementById('l-email').value = '';
+  document.getElementById('l-password').value = '';
+  goTo('login');
+}
+
+function togglePass(id, el) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  el.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ══════════════════════════════════════
+// REPORTER FORM
+// ══════════════════════════════════════
+function goFormStep(n) {
+  document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('form-step-' + n).classList.add('active');
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.remove('active', 'done');
+    if (i + 1 < n) s.classList.add('done');
+    if (i + 1 === n) s.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+}
+
+function nextStep1() {
+  const name  = document.getElementById('r-name').value.trim();
+  const phone = document.getElementById('r-phone').value.trim();
+  if (!name) { toast('يرجى إدخال الاسم', 'error'); return; }
+  if (!phone || phone.length < 10) { toast('يرجى إدخال رقم هاتف صحيح', 'error'); return; }
+  reporterName = name; reporterPhone = phone;
+  goFormStep(2);
+}
+
+function handleFiles(input) {
+  const preview = document.getElementById('upload-preview');
+  preview.innerHTML = ''; uploadedImages = [];
+  Array.from(input.files).slice(0, 5).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      uploadedImages.push(e.target.result);
+      const img = document.createElement('img');
+      img.className = 'upload-thumb'; img.src = e.target.result;
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitReport() {
+  const cname   = document.getElementById('c-name').value.trim();
+  const address = document.getElementById('c-address').value.trim();
+  const desc    = document.getElementById('c-desc').value.trim();
+  if (!cname)              { toast('يرجى إدخال اسم صاحب الحالة', 'error'); return; }
+  if (!address)            { toast('يرجى إدخال العنوان', 'error'); return; }
+  if (!desc || desc.length < 20) { toast('يرجى كتابة وصف مفصّل (٢٠ حرف على الأقل)', 'error'); return; }
+
+  dbCounter++;
+  const id = 'YDA-' + String(dbCounter).padStart(4, '0');
+  const report = {
+    id, reporterName, reporterPhone, caseName: cname, address, desc,
+    images: [...uploadedImages], status: 'pending', note: '', votes: [], userVotes: {},
+    createdAt: new Date().toISOString()
+  };
+  try {
+    const fid = await saveReport(report);
+    report.firestoreId = fid;
+    db.unshift(report);
+    document.getElementById('ref-num').textContent = id;
+    goFormStep(3);
+    toast('تم إرسال البلاغ بنجاح', 'success');
+  } catch(e) {
+    toast('فشل الإرسال: ' + e.message, 'error');
+  }
+}
+
+function resetReporter() {
+  ['r-name','r-phone','c-name','c-address','c-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('upload-preview').innerHTML = '';
+  document.getElementById('file-input').value = '';
+  uploadedImages = []; reporterName = ''; reporterPhone = '';
+  goFormStep(1);
+}
+
+// ══════════════════════════════════════
+// ADMIN — REPORTS
+// ══════════════════════════════════════
+function adminFilter(f) {
+  currentAdminFilter = f;
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sb-' + f)?.classList.add('active');
+  if (f === 'members-mgmt') {
+    document.getElementById('admin-reports-view').style.display = 'none';
+    document.getElementById('admin-members-view').style.display = 'block';
+    renderMembersMgmt();
+    return;
+  }
+  document.getElementById('admin-reports-view').style.display = 'block';
+  document.getElementById('admin-members-view').style.display = 'none';
+  const titles = { all:'جميع البلاغات', pending:'البلاغات قيد المراجعة', accepted:'البلاغات المقبولة', rejected:'البلاغات المرفوضة', done:'الحالات المنجزة' };
+  document.getElementById('admin-section-title').textContent = titles[f];
+  renderReportsList();
+}
+
+function renderAdmin() {
+  updateStats();
+  if (currentAdminFilter === 'members-mgmt') {
+    document.getElementById('admin-reports-view').style.display = 'none';
+    document.getElementById('admin-members-view').style.display = 'block';
+    renderMembersMgmt();
+  } else {
+    document.getElementById('admin-reports-view').style.display = 'block';
+    document.getElementById('admin-members-view').style.display = 'none';
+    renderReportsList();
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderReportsList() {
+  const filtered = currentAdminFilter === 'all' ? db : db.filter(r => r.status === currentAdminFilter);
+  const list = document.getElementById('reports-list');
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-title">لا توجد بلاغات</div><div class="empty-sub">لم يتم إضافة بلاغات في هذا القسم بعد</div></div>`;
+    return;
+  }
+  const statusLabel = { pending:'قيد المراجعة', accepted:'مقبولة', rejected:'مرفوضة', done:'تمت المساعدة' };
+  const statusClass = { pending:'status-pending', accepted:'status-accepted', rejected:'status-rejected', done:'status-done' };
+  list.innerHTML = filtered.map(r => {
+    const avg = r.votes?.length ? (r.votes.reduce((a,b)=>a+b,0)/r.votes.length).toFixed(1) : null;
+    const imgHtml = r.images?.length ? r.images.slice(0,3).map(img =>
+      `<img class="report-thumb" src="${img}" onclick="openLightbox('${img}')">`
+    ).join('') : '';
+    const actionBtns = r.status === 'pending' ? `
+      <input class="note-input" id="note-${r.firestoreId}" placeholder="ملاحظة للسجل..." value="${esc(r.note||'')}">
+      <button class="btn btn-success btn-sm" onclick="adminAction('${r.firestoreId}','accepted')">✅ قبول</button>
+      <button class="btn btn-danger btn-sm" onclick="adminAction('${r.firestoreId}','rejected')">❌ رفض</button>
+    ` : r.status === 'accepted' ? `
+      <span style="font-size:12px;color:var(--ink3);">${avg ? '⭐ متوسط التقييم: ' + avg : 'لم يُصوَّت عليه بعد'}</span>
+      <button class="btn btn-sm" style="background:var(--teal-light);color:var(--teal)" onclick="adminAction('${r.firestoreId}','done')">🟢 تمت المساعدة</button>
+    ` : r.status === 'done' ? `<span style="font-size:12px;color:#2e7d32">تمت المساعدة بنجاح</span>` :
+      `<span style="font-size:12px;color:var(--red)">تم الرفض</span>
+       <button class="btn btn-sm btn-secondary" onclick="adminAction('${r.firestoreId}','pending')">↩ إعادة للمراجعة</button>`;
+    return `
+    <div class="report-card">
+      <div class="report-top">
+        <div>
+          <div class="report-id">${esc(r.id)}</div>
+          <div style="font-size:13px;font-weight:500;margin-top:4px;">${esc(r.caseName)}</div>
+          <div style="font-size:12px;color:var(--ink3);">📍 ${esc(r.address)}</div>
+        </div>
+        <span class="status-badge ${statusClass[r.status]}">${statusLabel[r.status]}</span>
+      </div>
+      <div class="report-desc">${esc(r.desc)}</div>
+      ${imgHtml ? `<div class="report-thumbs">${imgHtml}</div>` : ''}
+      <div class="report-meta">
+        <span class="meta-item">👤 المُبلّغ: ${esc(r.reporterName)}</span>
+        <span class="meta-item">📞 ${esc(r.reporterPhone)}</span>
+        <span class="meta-item">🕐 ${r.createdAt ? new Date(r.createdAt).toLocaleDateString('ar-EG') : '—'}</span>
+      </div>
+      ${r.note ? `<div style="margin-top:10px;padding:8px 12px;background:var(--teal-light);border-radius:6px;font-size:12px;color:var(--teal);">📝 ${esc(r.note)}</div>` : ''}
+      <div class="report-actions">${actionBtns}</div>
+    </div>`;
+  }).join('');
+}
+
+async function adminAction(firestoreId, newStatus) {
+  const r = db.find(x => x.firestoreId === firestoreId);
+  if (!r) return;
+  const noteEl = document.getElementById('note-' + firestoreId);
+  if (noteEl) r.note = noteEl.value.trim();
+  r.status = newStatus;
+  try {
+    await updateDoc(doc(db_f, 'reports', firestoreId), { status: newStatus, note: r.note || '' });
+    const msgs = { accepted:'تم قبول البلاغ', rejected:'تم رفض البلاغ', done:'تمت المساعدة', pending:'تم إعادة البلاغ للمراجعة' };
+    toast(msgs[newStatus], newStatus === 'rejected' ? 'error' : 'success');
+    renderAdmin();
+  } catch(e) { toast('فشل التحديث: ' + e.message, 'error'); }
+}
+
+function updateStats() {
+  const total    = db.length;
+  const pending  = db.filter(r=>r.status==='pending').length;
+  const accepted = db.filter(r=>r.status==='accepted').length;
+  const done     = db.filter(r=>r.status==='done').length;
+  const rejected = db.filter(r=>r.status==='rejected').length;
+  document.getElementById('s-total').textContent   = total;
+  document.getElementById('s-pending').textContent  = pending;
+  document.getElementById('s-accepted').textContent = accepted;
+  document.getElementById('s-done').textContent     = done;
+  document.getElementById('count-all').textContent      = total;
+  document.getElementById('count-pending').textContent  = pending;
+  document.getElementById('count-accepted').textContent = accepted;
+  document.getElementById('count-rejected').textContent = rejected;
+  document.getElementById('count-done').textContent     = done;
+}
+
+// ══════════════════════════════════════
+// ADMIN — MEMBERS MANAGEMENT (Firestore)
+// ══════════════════════════════════════
+async function renderMembersMgmt() {
+  const usersSnap = await getDocs(collection(db_f, 'users'));
+  const allUsers  = usersSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
+  const members   = allUsers.filter(u => u.role === 'member');
+
+  document.getElementById('members-count-label').textContent = members.length + ' عضو';
+  const list = document.getElementById('members-list-admin');
+  if (members.length === 0) {
+    list.innerHTML = `<div class="empty" style="padding:30px 10px"><div class="empty-icon" style="font-size:28px">👥</div><div class="empty-title">لا يوجد أعضاء بعد</div><div class="empty-sub">أضف أعضاء من Firebase Console أو إنشئ لهم حسابات عبر Firebase Auth</div></div>`;
+    return;
+  }
+  list.innerHTML = members.map(u => `
+    <div class="member-row">
+      <div class="member-avatar">${(u.name||'ع').charAt(0)}</div>
+      <div class="member-info">
+        <div class="member-name">${esc(u.name||'—')}</div>
+        <div class="member-username">${esc(u.email||'')}</div>
+      </div>
+      <span class="member-status-badge ${u.active ? 'badge-active' : 'badge-inactive'}">${u.active ? 'نشط' : 'موقوف'}</span>
+      <button class="btn btn-sm ${u.active ? 'btn-danger' : 'btn-success'}" style="font-size:11px;padding:4px 10px;" onclick="toggleMember('${u.uid}',${u.active})">
+        ${u.active ? 'إيقاف' : 'تفعيل'}
+      </button>
+    </div>
+  `).join('');
+
+  // hide invite code section — managed via Firebase Console
+  document.getElementById('invite-code-display').textContent = 'أضف المستخدمين من Firebase Console';
+}
+
+async function toggleMember(uid, currentActive) {
+  try {
+    await updateDoc(doc(db_f, 'users', uid), { active: !currentActive });
+    toast(!currentActive ? 'تم تفعيل الحساب' : 'تم إيقاف الحساب', !currentActive ? 'success' : '');
+    renderMembersMgmt();
+  } catch(e) { toast('فشل التعديل: ' + e.message, 'error'); }
+}
+
+function generateInviteCode() { toast('إدارة الحسابات تتم عبر Firebase Console', ''); }
+function copyInviteCode() { toast('إدارة الحسابات تتم عبر Firebase Console', ''); }
+
+// ══════════════════════════════════════
+// MEMBERS — CASES VIEW
+// ══════════════════════════════════════
+function renderMembers() {
+  const accepted = db.filter(r => r.status === 'accepted' || r.status === 'done');
+  const sorted   = [...accepted].sort((a, b) => {
+    const avgA = a.votes?.length ? a.votes.reduce((x,y)=>x+y,0)/a.votes.length : 0;
+    const avgB = b.votes?.length ? b.votes.reduce((x,y)=>x+y,0)/b.votes.length : 0;
+    return avgB - avgA;
+  });
+  const grid = document.getElementById('cases-grid');
+  if (sorted.length === 0) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📋</div><div class="empty-title">لا توجد حالات مقبولة حتى الآن</div><div class="empty-sub">يجب على المشرف قبول البلاغات أولاً</div></div>`;
+    return;
+  }
+  const uid = currentUser ? currentUser.uid : 'guest';
+  grid.innerHTML = sorted.map((r, idx) => {
+    const avg = r.votes?.length ? (r.votes.reduce((a,b)=>a+b,0)/r.votes.length).toFixed(1) : null;
+    const userVote = r.userVotes ? r.userVotes[uid] : null;
+    const priorityClass = idx === 0 ? 'priority-1' : idx === 1 ? 'priority-2' : 'priority-3';
+    const imgHtml = r.images?.length ?
+      r.images.slice(0,3).map(img => `<img class="case-img" src="${img}" onclick="openLightbox('${img}')">`).join('') :
+      `<div class="case-img-placeholder">🏠</div>`;
+    const starsHtml = [1,2,3,4,5].map(n =>
+      `<span class="star${userVote && n <= userVote ? ' lit' : ''}" onclick="vote('${r.firestoreId}',${n})">★</span>`
+    ).join('');
+    return `
+    <div class="case-card ${priorityClass}">
+      <div class="case-top">
+        <div class="case-num">${esc(r.id)}</div>
+        <div class="case-score">${avg ? '★ ' + avg : '—'}</div>
+      </div>
+      <div class="case-desc">${esc(r.desc?.length > 150 ? r.desc.slice(0,150) + '...' : r.desc)}</div>
+      <div class="case-images">${imgHtml}</div>
+      <div class="vote-section">
+        <div class="vote-label">قيّم هذه الحالة</div>
+        <div class="stars" id="stars-${r.firestoreId}">${starsHtml}</div>
+        ${avg ? `<div class="vote-avg">متوسط التقييم: <span>${avg}</span> من ${r.votes.length} عضو</div>` : ''}
+        ${userVote ? `<div class="voted-msg">✓ تقييمك: ${userVote} نجوم</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function vote(firestoreId, rating) {
+  if (!currentUser) { toast('يجب تسجيل الدخول للتقييم', 'error'); return; }
+  const r = db.find(x => x.firestoreId === firestoreId);
+  if (!r) return;
+  if (!r.userVotes) r.userVotes = {};
+  if (r.userVotes[currentUser.uid]) { toast('قمت بالتقييم مسبقاً', ''); return; }
+  r.votes = [...(r.votes||[]), rating];
+  r.userVotes[currentUser.uid] = rating;
+  try {
+    await updateDoc(doc(db_f, 'reports', firestoreId), { votes: r.votes, userVotes: r.userVotes });
+    toast('تم تسجيل تقييمك: ' + '★'.repeat(rating), 'success');
+    renderMembers();
+  } catch(e) { toast('فشل التقييم: ' + e.message, 'error'); }
+}
+
+// ══════════════════════════════════════
+// LIGHTBOX
+// ══════════════════════════════════════
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+// ══════════════════════════════════════
+// DEMO DATA (Firestore)
+// ══════════════════════════════════════
+async function addDemoData() {
+  const demos = [
+    { caseName:'أسرة محمد عبد الله', address:'حي الزهور، شارع النيل', desc:'أسرة من ٦ أفراد، عائلها مريض ولا يستطيع العمل منذ ٣ أشهر. الأطفال يحتاجون مؤونة وملابس للشتاء.', images:[], status:'pending' },
+    { caseName:'أرملة وأربعة أطفال', address:'منطقة المطرية', desc:'سيدة أرملة تعتمد على عمل يومي غير منتظم لإعالة أربعة أطفال. فقدت عملها منذ شهر.', images:[], status:'pending' },
+    { caseName:'عجوز تسكن وحدها', address:'شارع الوحدة، الحي القديم', desc:'مسنة في السبعين تسكن وحيدة بعد وفاة أبنائها. لا دخل ثابت وتحتاج مؤونة شهرية ودواء.', images:[], status:'accepted' },
+    { caseName:'أسرة النازحين الجدد', address:'منطقة الشرق، مبنى ٤', desc:'أسرة نزحت من منطقة بعيدة، تعاني شُح في المؤونة الأساسية وأدوات المنزل.', images:[], status:'accepted' },
+  ];
+  try {
+    for (let d of demos) {
+      dbCounter++;
+      const id = 'YDA-' + String(dbCounter).padStart(4, '0');
+      await addDoc(collection(db_f, 'reports'), { id, reporterName:'تجريبي', reporterPhone:'01000000000', ...d, note:'', votes:[], userVotes:{}, createdAt: new Date().toISOString() });
+    }
+    toast('تم إضافة ٤ حالات تجريبية', 'success');
+  } catch(e) { toast('فشل الإضافة: ' + e.message, 'error'); }
+}
+
+async function clearData() {
+  if (!confirm('هل تريد مسح جميع البلاغات؟')) return;
+  try {
+    const snap = await getDocs(collection(db_f, 'reports'));
+    for (const d of snap.docs) await deleteDoc(doc(db_f, 'reports', d.id));
+    db = []; dbCounter = 0;
+    renderAdmin();
+    toast('تم مسح جميع البيانات');
+  } catch(e) { toast('فشل المسح: ' + e.message, 'error'); }
+}
+
+// expose globals needed by inline onclick handlers
+window.goTo = goTo;
+window.goToLogin = goToLogin;
+window.doLogin = doLogin;
+window.logout = logout;
+window.togglePass = togglePass;
+window.adminFilter = adminFilter;
+window.adminAction = adminAction;
+window.addDemoData = addDemoData;
+window.clearData = clearData;
+window.renderMembersMgmt = renderMembersMgmt;
+window.toggleMember = toggleMember;
+window.generateInviteCode = generateInviteCode;
+window.copyInviteCode = copyInviteCode;
+window.openLightbox = openLightbox;
+window.vote = vote;
+window.nextStep1 = nextStep1;
+window.goFormStep = goFormStep;
+window.handleFiles = handleFiles;
+window.submitReport = submitReport;
+window.resetReporter = resetReporter;
+</script>
+</body>
+</html>
